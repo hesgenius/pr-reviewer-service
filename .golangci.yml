@@ -1,0 +1,108 @@
+# golangci-lint configuration
+# Documentation: https://golangci-lint.run/usage/configuration/
+
+run:
+  timeout: 5m
+  tests: true
+  modules-download-mode: readonly
+
+linters:
+  enable:
+    - errcheck        # Проверка обработки ошибок
+    - gosimple        # Упрощение кода
+    - govet           # Проверка на подозрительные конструкции
+    - ineffassign     # Обнаружение неиспользуемых присваиваний
+    - staticcheck     # Статический анализ кода
+    - unused          # Неиспользуемые константы, переменные, функции
+    - gofmt           # Проверка форматирования
+    - goimports       # Проверка импортов
+    - misspell        # Опечатки в комментариях
+    - unconvert       # Ненужные преобразования типов
+    - unparam         # Неиспользуемые параметры функций
+    - gosec           # Проверка безопасности
+    - gocritic        # Расширенные проверки качества кода
+    - revive          # Быстрый линтер для стиля кода
+    - stylecheck      # Соответствие стилю Go
+    - typecheck       # Проверка типов
+    - bodyclose       # Проверка закрытия HTTP body
+    - nilerr          # Проверка возврата nil вместо ошибки
+    - sqlclosecheck   # Проверка закрытия SQL соединений
+    - rowserrcheck    # Проверка Rows.Err() после Rows.Next()
+    - errorlint       # Проверка использования ошибок
+    - exportloopref   # Проверка захвата переменных цикла
+
+linters-settings:
+  errcheck:
+    check-type-assertions: true
+    check-blank: true
+  
+  govet:
+    enable-all: true
+  
+  gofmt:
+    simplify: true
+  
+  goimports:
+    local-prefixes: pr-reviewer-service
+  
+  misspell:
+    locale: US
+  
+  gocritic:
+    enabled-tags:
+      - diagnostic
+      - style
+      - performance
+      - experimental
+      - opinionated
+  
+  revive:
+    rules:
+      - name: blank-imports
+      - name: context-as-argument
+      - name: dot-imports
+      - name: error-return
+      - name: error-strings
+      - name: error-naming
+      - name: exported
+      - name: if-return
+      - name: increment-decrement
+      - name: var-naming
+      - name: package-comments
+      - name: range
+      - name: receiver-naming
+      - name: indent-error-flow
+      - name: superfluous-else
+      - name: unreachable-code
+      - name: unused-parameter
+  
+  gosec:
+    excludes:
+      - G404  # Использование weak random допустимо для выбора ревьюверов
+  
+  stylecheck:
+    checks: ["all"]
+
+issues:
+  exclude-rules:
+    # Исключаем проверки для тестовых файлов
+    - path: _test\.go
+      linters:
+        - errcheck
+        - gosec
+        - gocritic
+    
+    # Исключаем проверку на длинные строки в SQL запросах
+    - linters:
+        - lll
+      source: "^\\s*(SELECT|INSERT|UPDATE|DELETE|CREATE)"
+  
+  max-issues-per-linter: 0
+  max-same-issues: 0
+  new: false
+
+output:
+  format: colored-line-number
+  print-issued-lines: true
+  print-linter-name: true
+  sort-results: true
